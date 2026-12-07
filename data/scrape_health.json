@@ -1,34 +1,34 @@
 {
   "schema": "tonight.health/1",
-  "generated_at": "2026-12-06T18:42:21.227629+00:00",
-  "duration_seconds": 285.6,
+  "generated_at": "2026-12-07T23:47:34.391255+00:00",
+  "duration_seconds": 290.6,
   "totals": {
-    "active_events": 1054,
-    "payload_bytes": 1577475,
-    "payload_gzip_bytes": 285204,
-    "archived_this_run": 485,
+    "active_events": 1044,
+    "payload_bytes": 1582342,
+    "payload_gzip_bytes": 285331,
+    "archived_this_run": 482,
     "venues_total": 33,
-    "venues_ok": 27,
+    "venues_ok": 26,
     "venues_idle": 2,
     "venues_warning": 3,
-    "venues_error": 1,
-    "no_image": 77,
+    "venues_error": 2,
+    "no_image": 76,
     "no_image_pct": 7.3
   },
   "by_square": {
-    "Union Square": 285,
-    "Davis": 265,
-    "Harvard": 154,
+    "Union Square": 282,
+    "Davis": 255,
+    "Harvard": 155,
     "Inman Square": 108,
-    "Central": 67,
-    "Magoun Square": 58,
-    "Medford Square": 42,
-    "Malden Center": 28,
+    "Central": 64,
+    "Magoun Square": 57,
+    "Medford Square": 44,
+    "Malden Center": 31,
     "Porter": 24,
+    "North Station": 8,
     "Lechmere": 7,
-    "North Station": 6,
-    "Seaport": 4,
     "Andrew": 4,
+    "Seaport": 3,
     "Coolidge Corner": 1,
     "Brookline Village": 1
   },
@@ -41,7 +41,7 @@
     },
     {
       "square": "Medford Square",
-      "events": 42,
+      "events": 44,
       "bus_only": true,
       "probable_match": null
     }
@@ -53,65 +53,47 @@
   "reconciled": {
     "dropped": [
       {
-        "venue_id": "plough-stars",
-        "id": "plough-stars-20261208T2200",
-        "title": "Johnny Trama and The B3 Kings",
-        "start": "2026-12-08T22:00:00"
+        "venue_id": "lilypad",
+        "id": "lilypad-6aff1bae13",
+        "title": "Jesse Gallagher  + Steve Fell",
+        "start": "2026-12-16T20:00"
       },
       {
-        "venue_id": "plough-stars",
-        "id": "plough-stars-20261214T1900",
-        "title": "Trivia Night",
-        "start": "2026-12-14T19:00:00"
+        "venue_id": "lilypad",
+        "id": "lilypad-c30717091e",
+        "title": "Charlie Kohlhase's Expolorers Club",
+        "start": "2026-12-20T19:00"
       },
       {
-        "venue_id": "plough-stars",
-        "id": "plough-stars-20261215T2200",
-        "title": "Johnny Trama and The B3 Kings",
-        "start": "2026-12-15T22:00:00"
-      },
-      {
-        "venue_id": "plough-stars",
-        "id": "plough-stars-20261221T1900",
-        "title": "Trivia Night",
-        "start": "2026-12-21T19:00:00"
-      },
-      {
-        "venue_id": "plough-stars",
-        "id": "plough-stars-20261222T2200",
-        "title": "Johnny Trama and The B3 Kings",
-        "start": "2026-12-22T22:00:00"
-      },
-      {
-        "venue_id": "faces-brewing",
-        "id": "faces-brewing-20261223T1900",
-        "title": "AUXMAS: A tradition unlike any other",
-        "start": "2026-12-23T19:00:00"
-      },
-      {
-        "venue_id": "plough-stars",
-        "id": "plough-stars-20261228T1900",
-        "title": "Trivia Night",
-        "start": "2026-12-28T19:00:00"
-      },
-      {
-        "venue_id": "plough-stars",
-        "id": "plough-stars-20261229T2200",
-        "title": "Johnny Trama and The B3 Kings",
-        "start": "2026-12-29T22:00:00"
+        "venue_id": "comedy-studio",
+        "id": "comedy-studio-c85d95095b",
+        "title": "Sunday Best w/ headliner Al Park",
+        "start": "2027-03-14T18:00"
       }
     ],
     "skipped": []
   },
   "tests": {
     "status": "fail",
-    "at": "2026-12-06T18:37:34.353709+00:00",
+    "at": "2026-12-07T23:42:42.566032+00:00",
     "total": 98,
     "passed": 97,
     "failed": 1,
     "skipped": 0
   },
   "venues": [
+    {
+      "id": "mideast-downstairs",
+      "name": "The Middle East - Downstairs",
+      "square": "Central",
+      "strategy": "mideast_events",
+      "uses_llm": false,
+      "status": "error",
+      "event_count": 20,
+      "delta": -6,
+      "note": "HTTPSConnectionPool(host='www.mideastclub.com', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='www.mideastclub.com', port=443): Failed to resolve 'www.mideastclub.com' ([Errno -3] Temporary failure in name resolution)\"))",
+      "last_success": "2026-12-06T18:42:21.022627+00:00"
+    },
     {
       "id": "mccarthys",
       "name": "McCarthy's",
@@ -120,8 +102,8 @@
       "uses_llm": false,
       "status": "error",
       "event_count": 4,
-      "delta": -1,
-      "note": "yielded 0 events (feed had 5) \u2014 likely broken",
+      "delta": 0,
+      "note": "yielded 0 events (feed had 4) \u2014 likely broken",
       "last_success": "2026-08-29T15:03:58.548262+00:00"
     },
     {
@@ -191,10 +173,10 @@
       "strategy": "aeronaut_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 271,
+      "event_count": 270,
       "delta": -1,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "burren",
@@ -209,28 +191,28 @@
       "last_success": "2026-07-01T22:22:44.871538+00:00"
     },
     {
-      "id": "burren-back-room",
-      "name": "The Burren - Back Room",
-      "square": "Davis",
-      "strategy": "burren_tables",
-      "uses_llm": false,
-      "status": "ok",
-      "event_count": 136,
-      "delta": 7,
-      "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
-    },
-    {
       "id": "comedy-studio",
       "name": "The Comedy Studio",
       "square": "Harvard",
       "strategy": "seatengine",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 130,
-      "delta": -2,
+      "event_count": 131,
+      "delta": 1,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
+    },
+    {
+      "id": "burren-back-room",
+      "name": "The Burren - Back Room",
+      "square": "Davis",
+      "strategy": "burren_tables",
+      "uses_llm": false,
+      "status": "ok",
+      "event_count": 129,
+      "delta": -7,
+      "note": "",
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "lilypad",
@@ -240,9 +222,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 108,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "rockwell",
@@ -252,9 +234,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 75,
-      "delta": -2,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "arts-armory",
@@ -263,10 +245,22 @@
       "strategy": "em_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 58,
-      "delta": -2,
+      "event_count": 57,
+      "delta": -1,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
+    },
+    {
+      "id": "idle-hands",
+      "name": "Idle Hands Craft Ales",
+      "square": "Malden Center",
+      "strategy": "squarespace_events",
+      "uses_llm": false,
+      "status": "ok",
+      "event_count": 30,
+      "delta": 4,
+      "note": "",
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "deep-cuts",
@@ -276,9 +270,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 29,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "lamplighter-broadway",
@@ -287,10 +281,10 @@
       "strategy": "shopify_products",
       "uses_llm": true,
       "status": "ok",
-      "event_count": 28,
-      "delta": -1,
+      "event_count": 26,
+      "delta": -2,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "crystal-ballroom",
@@ -299,46 +293,10 @@
       "strategy": "crystal_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 28,
-      "delta": 0,
-      "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
-    },
-    {
-      "id": "idle-hands",
-      "name": "Idle Hands Craft Ales",
-      "square": "Malden Center",
-      "strategy": "squarespace_events",
-      "uses_llm": false,
-      "status": "ok",
       "event_count": 26,
-      "delta": -1,
+      "delta": -2,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
-    },
-    {
-      "id": "somerville-theatre",
-      "name": "Somerville Theatre",
-      "square": "Davis",
-      "strategy": "html_full_text",
-      "uses_llm": true,
-      "status": "ok",
-      "event_count": 26,
-      "delta": -1,
-      "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
-    },
-    {
-      "id": "mideast-downstairs",
-      "name": "The Middle East - Downstairs",
-      "square": "Central",
-      "strategy": "mideast_events",
-      "uses_llm": false,
-      "status": "ok",
-      "event_count": 26,
-      "delta": 1,
-      "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "plough-stars",
@@ -347,10 +305,22 @@
       "strategy": "html_full_text",
       "uses_llm": true,
       "status": "ok",
-      "event_count": 20,
-      "delta": -8,
+      "event_count": 25,
+      "delta": 5,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
+    },
+    {
+      "id": "somerville-theatre",
+      "name": "Somerville Theatre",
+      "square": "Davis",
+      "strategy": "html_full_text",
+      "uses_llm": true,
+      "status": "ok",
+      "event_count": 25,
+      "delta": -1,
+      "note": "",
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "lizard-lounge",
@@ -360,9 +330,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 20,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "sinclair",
@@ -371,22 +341,10 @@
       "strategy": "aeg_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 15,
+      "event_count": 16,
       "delta": 1,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
-    },
-    {
-      "id": "sally-obriens",
-      "name": "Sally O'Brien's",
-      "square": "Union Square",
-      "strategy": "sally_events",
-      "uses_llm": false,
-      "status": "ok",
-      "event_count": 14,
-      "delta": -1,
-      "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "medford-brewing",
@@ -395,10 +353,22 @@
       "strategy": "jsonld_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 13,
-      "delta": -1,
+      "event_count": 15,
+      "delta": 2,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
+    },
+    {
+      "id": "sally-obriens",
+      "name": "Sally O'Brien's",
+      "square": "Union Square",
+      "strategy": "sally_events",
+      "uses_llm": false,
+      "status": "ok",
+      "event_count": 12,
+      "delta": -2,
+      "note": "",
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "passim",
@@ -407,10 +377,10 @@
       "strategy": "html_full_text",
       "uses_llm": true,
       "status": "ok",
-      "event_count": 9,
-      "delta": 1,
+      "event_count": 8,
+      "delta": -1,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "west-end-museum",
@@ -419,10 +389,10 @@
       "strategy": "jsonld_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 6,
-      "delta": 0,
+      "event_count": 8,
+      "delta": 2,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "dorchester-brewing",
@@ -432,9 +402,9 @@
       "uses_llm": true,
       "status": "ok",
       "event_count": 4,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "grand-boston",
@@ -443,10 +413,10 @@
       "strategy": "tablelist_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 4,
-      "delta": 0,
+      "event_count": 3,
+      "delta": -1,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "faces-brewing",
@@ -455,10 +425,10 @@
       "strategy": "html_full_text",
       "uses_llm": true,
       "status": "ok",
-      "event_count": 2,
+      "event_count": 1,
       "delta": -1,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "village-social",
@@ -470,7 +440,7 @@
       "event_count": 1,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "hamilton-brookline",
@@ -482,7 +452,7 @@
       "event_count": 1,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "vrcc",
@@ -494,7 +464,7 @@
       "event_count": 0,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     },
     {
       "id": "boston-open-market",
@@ -506,7 +476,7 @@
       "event_count": 0,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-06T18:42:21.022627+00:00"
+      "last_success": "2026-12-07T23:47:34.196454+00:00"
     }
   ]
 }
