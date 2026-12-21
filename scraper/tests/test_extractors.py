@@ -182,6 +182,10 @@ def test_crystal_events_basic():
     assert e["image_url"] == "https://www.crystalballroomboston.com/wp/gash.jpg"
 
 
+# Sally's calendar carries no year, so parse_sally_datetime infers one from the
+# current date — freeze it, or this fixture's July dates roll to next year once
+# the real clock passes them and the asserted 2026 stamps start failing.
+@freeze_time("2026-07-01")
 def test_sally_events_multi_show_section_and_prices():
     # A section with two shows joined by "followed by ...", plus a "* * *" one.
     html = """
@@ -294,6 +298,60 @@ def test_mos_subspace_events_rolls_year_forward_for_january():
 
 def test_mos_subspace_events_bad_json_returns_empty():
     assert sc.extract_mos_subspace_events("not json", "https://x") == []
+
+
+# --- mos.org's second date format: "Month D-D, YYYY at H:MM pm", no "|" ---
+
+@freeze_time("2026-12-21")
+def test_mos_date_times_parses_range_with_explicit_year():
+    """The format that silently broke the scraper in Dec 2026: an en-dash day
+    range, an explicit year, 'at' instead of '|', and two semicolon-joined
+    segments — one of which lists two showings on the same day."""
+    out = sc.parse_mos_date_times(
+        "February 25–26, 2027 at 8:00 pm; February 27, 2027 at 2:00 pm and 8:00 pm")
+    assert out == [
+        "2027-02-25T20:00:00",
+        "2027-02-26T20:00:00",
+        "2027-02-27T14:00:00",   # matinee and evening are separate showings
+        "2027-02-27T20:00:00",
+    ]
+
+
+@freeze_time("2026-12-21")
+def test_mos_date_times_explicit_year_is_not_rolled_forward():
+    # An explicit past year is authoritative — only year-less dates get inferred.
+    assert sc.parse_mos_date_times("March 3, 2026 at 7:00 pm") == ["2026-03-03T19:00:00"]
+
+
+@freeze_time("2026-07-25")
+def test_mos_date_times_still_reads_the_older_pipe_format():
+    # Regression guard: the original "Weekday, Month D | H:MM pm" cards.
+    assert sc.parse_mos_date_times("Thursday, August 6 | 7:30 pm") == ["2026-08-06T19:30:00"]
+    # "Doors/Show" collapses to one showing, unlike a plain "and" time list.
+    assert sc.parse_mos_date_times(
+        "Friday, August 21 | Doors at 6:30 pm, Show at 7:00 pm") == ["2026-08-21T18:30:00"]
+
+
+@freeze_time("2026-12-21")
+def test_mos_date_times_returns_empty_on_junk():
+    assert sc.parse_mos_date_times("Dates to be announced") == []
+    assert sc.parse_mos_date_times("") == []
+    assert sc.parse_mos_date_times(None) == []
+
+
+@freeze_time("2026-12-21")
+def test_mos_subspace_card_with_range_yields_one_event_per_night():
+    """A multi-night run must appear on every night — the app is a 'tonight'
+    feed, so collapsing it to the first date hides it for the rest of the run."""
+    data = {"results": [
+        _mos_card("Huang Yi & KUKA", "/events/huang-yi-kuka",
+                  "February 25–26, 2027 at 8:00 pm"),
+    ]}
+    events = sc.extract_mos_subspace_events(json.dumps(data), "https://www.mos.org")
+    assert [e["start"] for e in events] == ["2027-02-25T20:00:00", "2027-02-26T20:00:00"]
+    # Same show, so the shared title/permalink repeat; the start is what differs.
+    assert {e["title"] for e in events} == {"Huang Yi & KUKA"}
+    assert {e["source_url"] for e in events} == {"https://www.mos.org/events/huang-yi-kuka"}
 
 
 def test_dice_events_basic():
@@ -431,6 +489,101 @@ _ICS = (
     "END:VEVENT\r\n"
     "END:VCALENDAR\r\n"
 )
+
+
+# --- accesso ShoWare performance list (McCarthy's, tickets.24hourmusic.com) ---
+
+SHOWARE_BASE = "https://tickets.24hourmusic.com"
+
+
+def _showare_perf(**over):
+    """A minimal performancelist.asp row — only the fields the parser reads."""
+    perf = {
+        "EventID": 1670,
+        "PerformanceID": 3639,
+        "Event": "The Forest Effect Upstairs at McCarthy's",
+        "PerformanceName": "Boston-based The Forest Effect plays original rock",
+        "PerformanceDateTime": "Sunday, January 31, 2027 3:00:00 PM",
+        "PerformanceEndDateTime": "Sunday, January 31, 2027 5:00:00 PM",
+        "Description": "<p>An&nbsp;evening of <strong>rock</strong></p>",
+        "Venue": "McCarthy's",
+        "PerformanceImage": "foresteffectsw27.jpg",
+        "Image1": "foresteffectsw27.jpg",
+        "PerformanceMinPrice": 19.95,
+        "PerformanceMaxPrice": 19.95,
+        "isPackage": 0,
+    }
+    perf.update(over)
+    return perf
+
+
+@freeze_time("2026-12-21")
+def test_showare_events_basic():
+    feed = {"performance": [_showare_perf()], "perfCount": 1}
+    events = sc.extract_showare_events(json.dumps(feed), SHOWARE_BASE)
+    assert len(events) == 1
+    e = events[0]
+    # Title drops the trailing "<room> at <Venue>" (the card shows the venue)...
+    assert e["title"] == "The Forest Effect"
+    # ...but `location` keeps it, so location_keywords routes it to the
+    # mccarthys-upstairs sub-venue.
+    assert e["location"] == "The Forest Effect Upstairs at McCarthy's"
+    assert e["start"] == "2027-01-31T15:00"      # already venue-local wall time
+    assert e["end"] == "2027-01-31T17:00"
+    assert e["cost"] == "$19.95"
+    assert e["image_url"] == f"{SHOWARE_BASE}/UPLImage/foresteffectsw27.jpg"
+    # PerformanceID (unique per showing), not EventID (shared across a series).
+    assert e["source_url"] == e["ticket_url"] == f"{SHOWARE_BASE}/ordertickets.asp?p=3639"
+    # PerformanceName leads the description; feed HTML is flattened to text.
+    assert e["description"] == (
+        "Boston-based The Forest Effect plays original rock. An evening of rock")
+
+
+@freeze_time("2026-12-21")
+def test_showare_events_drops_past_and_packages():
+    feed = {"performance": [
+        _showare_perf(PerformanceDateTime="Sunday, November 29, 2026 3:00:00 PM"),
+        _showare_perf(isPackage=1),                       # multi-event ticket product
+        _showare_perf(PerformanceDateTime="bad date"),
+        _showare_perf(Event="", PerformanceName="no event name"),
+        _showare_perf(PerformanceDateTime="Sunday, January 31, 2027 3:00:00 PM"),
+    ], "perfCount": 5}
+    events = sc.extract_showare_events(json.dumps(feed), SHOWARE_BASE)
+    assert [e["start"] for e in events] == ["2027-01-31T15:00"]
+
+
+@freeze_time("2026-12-21")
+def test_showare_events_price_and_image_edge_cases():
+    feed = {"performance": [
+        _showare_perf(PerformanceMinPrice=20.0, PerformanceMaxPrice=20.0),
+        _showare_perf(PerformanceMinPrice=15.0, PerformanceMaxPrice=35.5),
+        _showare_perf(PerformanceMinPrice=0, PerformanceMaxPrice=0),
+        _showare_perf(PerformanceImage="blank.gif", Image1="blank.gif"),
+    ], "perfCount": 4}
+    events = sc.extract_showare_events(json.dumps(feed), SHOWARE_BASE)
+    assert [e["cost"] for e in events] == ["$20", "$15–$35.50", "Free", "$19.95"]
+    assert events[3]["image_url"] is None     # blank.gif is ShoWare's placeholder
+
+
+@freeze_time("2026-12-21")
+def test_showare_events_keeps_venue_name_inside_an_act_name():
+    # Only a *trailing* "at <Venue>" is stripped, so a venue name that's part of
+    # the act survives.
+    feed = {"performance": [_showare_perf(Event="The McCarthy's Family Band")], "perfCount": 1}
+    events = sc.extract_showare_events(json.dumps(feed), SHOWARE_BASE)
+    assert events[0]["title"] == "The McCarthy's Family Band"
+
+
+def test_showare_events_bad_json_returns_empty():
+    assert sc.extract_showare_events("not json", SHOWARE_BASE) == []
+
+
+def test_parse_showare_datetime_formats():
+    assert sc.parse_showare_datetime("Sunday, January 3, 2027 3:00:00 PM") == "2027-01-03T15:00"
+    assert sc.parse_showare_datetime("January 3, 2027 3:00 PM") == "2027-01-03T15:00"
+    assert sc.parse_showare_datetime("Sunday, January 3, 2027") == "2027-01-03T00:00"
+    assert sc.parse_showare_datetime("") is None
+    assert sc.parse_showare_datetime("next Tuesday") is None
 
 
 def test_gcal_ics_converts_utc_skips_allday_and_unfolds():

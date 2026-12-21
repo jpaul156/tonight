@@ -121,6 +121,35 @@ def test_build_events_disambiguates_only_the_colliding_slot():
     assert "aeronaut-20260615T2200" in ids  # the lone event: no title suffix
 
 
+def test_build_events_drops_start_less_events():
+    """`start` is contract-required (REQUIRED_EVENT_FIELDS), so a raw event
+    without one must never reach the feed. The live case was an LLM asked for
+    [] returning its apology as an event instead ("No events found in provided
+    content"), which then sat in events.json unable to be shown or aged out."""
+    raw = [
+        {"title": "No events found in provided content"},   # no start at all
+        {"title": "Blank start", "start": "  "},             # whitespace-only
+        {"title": "Real Show", "start": "2026-06-15T20:00:00"},
+    ]
+    out = sc.build_events(raw, {}, {}, _mini_venue_cfg())
+    assert [e["title"] for e in out] == ["Real Show"]
+    assert all(e["start"] for e in out)
+
+
+def test_build_events_remaps_categories_after_dropping():
+    """category_map is keyed by position in the raw list, so dropping an event
+    must not shift every later event's category up by one."""
+    raw = [
+        {"title": "Dropped"},                                 # index 0, no start
+        {"title": "Music Night", "start": "2026-06-15T20:00:00"},   # index 1
+        {"title": "Comedy Night", "start": "2026-06-15T22:00:00"},  # index 2
+    ]
+    category_map = {0: "other", 1: "music", 2: "comedy"}
+    out = sc.build_events(raw, category_map, {}, _mini_venue_cfg())
+    got = {e["title"]: e["category"] for e in out}
+    assert got == {"Music Night": "music", "Comedy Night": "comedy"}
+
+
 def test_make_event_id_permalink_survives_rename():
     # When a real per-event permalink is available the id is derived from it, so
     # a title (or start) edit keeps the SAME id — the fix overwrites in place

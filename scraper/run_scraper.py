@@ -477,11 +477,34 @@ def build_health(venue_reports, active_events, archived_now_count,
 STATUS_RANK = {"error": 0, "warning": 1, "idle": 2, "ok": 3}
 
 
-def venue_status(cfg, outcome, feed_count, prev_feed_count):
+def _ago(iso_ts):
+    """Coarse human age ("3 weeks ago") for a health note. Returns None on an
+    unparseable timestamp so callers can fall back to their generic wording."""
+    try:
+        then = datetime.fromisoformat(iso_ts)
+    except (TypeError, ValueError):
+        return None
+    if then.tzinfo is None:
+        then = then.replace(tzinfo=timezone.utc)
+    days = (datetime.now(timezone.utc) - then).days
+    if days < 1:
+        return "today"
+    if days == 1:
+        return "yesterday"
+    if days < 14:
+        return f"{days} days ago"
+    if days < 60:
+        return f"{days // 7} weeks ago"
+    return f"{days // 30} months ago"
+
+
+def venue_status(cfg, outcome, feed_count, prev_feed_count, last_success=None):
     """Derive a venue's health status + note. `outcome` carries this run's
     result: {events, report, errored}. `feed_count` is how many of this venue's
     events are currently in the live feed; `prev_feed_count` is that number at
-    the previous run (for the delta and breakage detection).
+    the previous run (for the delta and breakage detection). `last_success` is
+    the previous run's timestamp of the last time this venue yielded anything —
+    it's what distinguishes "never worked" from "worked and stopped".
 
     The breakage signal keys off this run's *yield*, not the feed count, because
     a venue can break while its already-scraped future events keep the feed
@@ -509,6 +532,13 @@ def venue_status(cfg, outcome, feed_count, prev_feed_count):
     if empty:
         if prev_feed_count > 0:
             return "error", f"yielded 0 events (feed had {prev_feed_count}) — likely broken"
+        # Distinguish "never worked" (a config/selector problem — look at
+        # venues.py) from "worked and stopped" (the feed went quiet, or the
+        # source changed shape — look upstream). Saying "never has" when a
+        # venue last succeeded three weeks ago sends you to the wrong place.
+        ago = _ago(last_success)
+        if ago:
+            return "warning", f"yields 0 events; last yielded {ago} — check source"
         return "warning", "yields 0 events and never has — check config"
 
     if report.get("truncated"):
@@ -624,7 +654,8 @@ def main():
         feed_count = sum(feed_counts.get(vid, 0) for vid in get_all_venue_ids(venue_cfg))
         pv = prev.get(venue_cfg["id"], {})
         prev_feed = pv.get("event_count", feed_count)
-        status, note = venue_status(venue_cfg, outcome, feed_count, prev_feed)
+        status, note = venue_status(venue_cfg, outcome, feed_count, prev_feed,
+                                    pv.get("last_success"))
         strategy = venue_cfg.get("scrape_strategy", "html_page")
         got_fresh = outcome["events"] is not None and len(outcome["events"]) > 0
         venue_reports.append({

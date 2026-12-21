@@ -1240,6 +1240,102 @@ def extract_aeronaut_events(text, base_url):
     return events
 
 
+_MOS_TIME_RE = re.compile(r"(\d{1,2}):(\d{2})\s*([APap])\.?\s*[Mm]\.?")
+# "February 25-26, 2027" / "August 6" / "Jan 9, 2027" — weekday prefix already
+# stripped by the caller. The day range and year are both optional.
+_MOS_DATE_RE = re.compile(
+    r"([A-Za-z]{3,9})\s+(\d{1,2})(?:\s*-\s*(\d{1,2}))?(?:\s*,\s*(\d{4}))?"
+)
+
+
+def parse_mos_date_times(date_text, now=None):
+    """
+    Parse a Museum of Science listing's date/time string into a list of naive
+    ISO starts (one per showing). Two formats are live on mos.org:
+
+        "Thursday, August 6 | 7:30 pm"                       (older cards)
+        "February 25-26, 2027 at 8:00 pm; February 27, 2027 at 2:00 pm and 8:00 pm"
+
+    so the separator is `|` *or* `at`, the year may be explicit or absent, and a
+    single card can carry several dates. Multi-date strings are expanded into one
+    start per (date, time) because the app is a "what's on tonight" feed — an
+    event that runs three nights has to appear on all three, not just the first.
+    Segments are split on ';' and a later segment inherits the year of an earlier
+    one ("February 25-26, 2027; February 27" is all 2027).
+
+    Times: a "Doors at 6:30 pm, Show at 7:00 pm" string collapses to the first
+    time (one showing, matching parse_aeg_datetime's convention), but a plain
+    "2:00 pm and 8:00 pm" is two genuine showings and yields both.
+
+    With no explicit year we infer one the way parse_sally_datetime does: roll
+    forward a year if the date would otherwise land more than 60 days in the
+    past. Returns [] when nothing parses.
+    """
+    now = now or datetime.now(timezone.utc)
+    text = " ".join(html_unescape(date_text or "").split())
+    # Normalize en/em dashes (mos.org uses – in ranges) to a plain hyphen, and
+    # drop a leading weekday ("Thursday, August 6" -> "August 6") so the date
+    # regex doesn't mistake the weekday for the month.
+    text = text.replace("–", "-").replace("—", "-")
+    text = re.sub(r"(?i)\b(?:mon|tues?|wed(?:nes)?|thur?s?|fri|sat(?:ur)?|sun)(?:day)?\s*,\s*",
+                  "", text)
+
+    starts, last_year = [], None
+    for segment in text.split(";"):
+        if not segment.strip():
+            continue
+        dm = _MOS_DATE_RE.search(segment)
+        if not dm:
+            continue
+        month_str, first_day, last_day, year_str = dm.groups()
+        try:
+            mon = datetime.strptime(month_str[:3].title(), "%b").month
+        except ValueError:
+            continue
+
+        # Times come from whatever follows the date; `|` and `at` are both used
+        # as the separator, and some cards have neither.
+        time_part = segment[dm.end():]
+        times = _MOS_TIME_RE.findall(time_part) or _MOS_TIME_RE.findall(segment)
+        if not times:
+            continue
+        if re.search(r"(?i)\bdoors\b|\bshow\b", segment):
+            times = times[:1]
+
+        year = int(year_str) if year_str else last_year
+        if year_str:
+            last_year = int(year_str)
+
+        day_from = int(first_day)
+        day_to = int(last_day) if last_day else day_from
+        if day_to < day_from:          # guard a malformed "27-5" range
+            day_to = day_from
+        for day in range(day_from, day_to + 1):
+            for hh, mm, ap in times:
+                hour, minute = int(hh), int(mm)
+                if ap.lower() == "p" and hour != 12:
+                    hour += 12
+                elif ap.lower() == "a" and hour == 12:
+                    hour = 0
+                try:
+                    dt = datetime(year or now.year, mon, day, hour, minute)
+                except ValueError:
+                    continue
+                # Only infer when the card gave us no year at all; an explicit
+                # year is authoritative even if it's in the past.
+                if not year and dt.replace(tzinfo=timezone.utc) < now - timedelta(days=60):
+                    dt = dt.replace(year=now.year + 1)
+                starts.append(dt.strftime("%Y-%m-%dT%H:%M:00"))
+
+    # De-dupe while preserving order: overlapping segments can repeat a showing.
+    seen, out = set(), []
+    for s in starts:
+        if s not in seen:
+            seen.add(s)
+            out.append(s)
+    return out
+
+
 def extract_mos_subspace_events(text, base_url):
     """
     Museum of Science's SubSpace adult-nightlife series (/events/subspace) renders
@@ -1251,12 +1347,10 @@ def extract_mos_subspace_events(text, base_url):
     fuller description, cost, and ticket link via the generic Pass 2 LLM
     extractor — the listing summary here is a truncated teaser.
 
-    No year is given in the "Friday, July 24 | 7:00pm" date string, so we infer
-    it the same way parse_sally_datetime does: roll forward a year if the date
-    would otherwise land more than 60 days in the past (SubSpace only lists
-    near-term events, so this never misfires). A listing sometimes gives two
-    times ("Doors at 6:30 pm, Show at 7:00 pm") — we take the first, matching
-    the convention in parse_aeg_datetime.
+    Date strings come in two shapes (see parse_mos_date_times, which owns the
+    parsing and the year inference) and a single card can list several showings,
+    so one card may yield more than one event — a three-night run has to appear
+    on all three nights in a "tonight" feed.
     """
     try:
         data = json.loads(text)
@@ -1264,10 +1358,8 @@ def extract_mos_subspace_events(text, base_url):
         print("  WARNING: MoS SubSpace API response did not parse as JSON")
         return []
 
-    date_re = re.compile(r"[A-Za-z]+,\s*([A-Za-z]+)\s+(\d{1,2})\s*\|\s*(.+)")
-    time_re = re.compile(r"(\d{1,2}):(\d{2})\s*([APap])\.?\s*[Mm]\.?")
-
     events = []
+    unparsed = 0
     for item in data.get("results", []):
         card = BeautifulSoup(item.get("event_listing") or "", "html.parser")
 
@@ -1280,30 +1372,15 @@ def extract_mos_subspace_events(text, base_url):
         href = (title_el.get("href") or "").strip()
         source_url = urljoin(base_url, href) if href else None
 
-        dm = date_re.match(date_el.get_text(strip=True))
-        if not dm:
+        date_text = date_el.get_text(strip=True)
+        starts = parse_mos_date_times(date_text)
+        if not starts:
+            # Surface the raw string: mos.org has changed this format once
+            # already (a weekday-prefixed "| 7:30 pm" became "at 8:00 pm" with
+            # ranges), and silently dropping the card is how that went unnoticed.
+            unparsed += 1
+            print(f"  WARNING: MoS date string did not parse: {date_text[:90]!r}")
             continue
-        month_str, day_str, time_part = dm.groups()
-        tm = time_re.search(time_part)
-        if not tm:
-            continue
-        try:
-            mon = datetime.strptime(month_str[:3].title(), "%b").month
-        except ValueError:
-            continue
-        hour, minute = int(tm.group(1)), int(tm.group(2))
-        if tm.group(3).lower() == "p" and hour != 12:
-            hour += 12
-        elif tm.group(3).lower() == "a" and hour == 12:
-            hour = 0
-
-        now = datetime.now(timezone.utc)
-        try:
-            dt = datetime(now.year, mon, int(day_str), hour, minute)
-        except ValueError:
-            continue
-        if dt.replace(tzinfo=timezone.utc) < now - timedelta(days=60):
-            dt = dt.replace(year=now.year + 1)
 
         img_el = card.select_one("img")
         image_url = urljoin(base_url, img_el["src"].strip()) if img_el and img_el.get("src") else None
@@ -1311,22 +1388,25 @@ def extract_mos_subspace_events(text, base_url):
         summary_el = card.select_one(".listing-item__summary")
         summary = html_unescape(summary_el.get_text(strip=True)) if summary_el else None
 
-        events.append({
-            "title":       title or None,
-            "start":       dt.strftime("%Y-%m-%dT%H:%M:00"),
-            "end":         None,
-            "location":    None,
-            "cost":        None,
-            "source_url":  source_url,
-            "performer":   None,
-            "description": summary or None,
-            "image_url":   image_url,
-            "ticket_url":  None,
-            "is_recurring": False,
-            "recurrence_note": None,
-        })
+        for start in starts:
+            events.append({
+                "title":       title or None,
+                "start":       start,
+                "end":         None,
+                "location":    None,
+                "cost":        None,
+                "source_url":  source_url,
+                "performer":   None,
+                "description": summary or None,
+                "image_url":   image_url,
+                "ticket_url":  None,
+                "is_recurring": False,
+                "recurrence_note": None,
+            })
 
-    print(f"  Parsed {len(events)} events from MoS SubSpace event-listing API (no LLM needed)")
+    suffix = f" ({unparsed} card(s) with unparsable dates)" if unparsed else ""
+    print(f"  Parsed {len(events)} events from MoS SubSpace event-listing API "
+          f"(no LLM needed){suffix}")
     return events
 
 
@@ -1501,6 +1581,167 @@ def extract_dice_events(text, base_url):
         })
 
     print(f"  Parsed {len(events)} events from DICE feed (no LLM needed)")
+    return events
+
+
+def parse_showare_datetime(text):
+    """Parse ShoWare's "Sunday, January 3, 2027 3:00:00 PM" into naive local
+    "YYYY-MM-DDTHH:MM". The string is already venue-local wall time (the feed
+    carries VenuetGMTOffset separately), so there's no conversion to do — which
+    is why this one format is immune to the EDT/EST issue noted in
+    run_scraper.py. Returns None on anything that doesn't parse."""
+    s = " ".join((text or "").split())
+    if not s:
+        return None
+    # Drop the leading weekday ("Sunday, ") — it's redundant and locale-ish.
+    s = re.sub(r"^[A-Za-z]+,\s*", "", s)
+    for fmt in ("%B %d, %Y %I:%M:%S %p", "%B %d, %Y %I:%M %p", "%B %d, %Y"):
+        try:
+            return datetime.strptime(s, fmt).strftime("%Y-%m-%dT%H:%M")
+        except ValueError:
+            continue
+    return None
+
+
+def extract_showare_events(text, base_url):
+    """
+    Parse an accesso ShoWare performance-list feed
+    (/include/widgets/events/performancelist.asp?action=perf&page=1&venue=<id>).
+
+    ShoWare is the white-label box office behind tickets.24hourmusic.com, which
+    is where McCarthy's moved its ticketed Upstairs calendar in late 2026 when it
+    rebuilt its Squarespace site (the old /music?format=json events collection
+    became a prose page and the endpoint now returns the HTML shell — that break
+    is why this strategy exists). The whole storefront is client-rendered, but
+    the widget's own JSON endpoint is venue-filterable and carries everything we
+    need in one request: title, start/end, description, image, and price.
+
+    Numbers you need to re-derive if the box office changes:
+      - the venue id is from /include/widgets/controls/RequestVenues.asp, which
+        lists every venue on the storefront (McCarthy's is 11; the same box
+        office also sells for The Burren, which we scrape from its own site).
+      - `page=1` is required; the widget paginates and `perfCount` reports the
+        total, so a venue with more than a page of shows needs follow-up pages.
+
+    Title comes from `Event` (the series/booking name) rather than
+    `PerformanceName`, which is inconsistent — sometimes a real subtitle ("Ft.
+    Special Guest Çesni Trio") and sometimes a prose blurb ("High School Rock
+    Band, Truancy and ..."). The Event name is clean and stable, which is what
+    artist matching (js/artist-match.js) wants; PerformanceName is folded into
+    the description instead so the specific guest isn't lost.
+
+    Routing: the Event name carries the room ("... Upstairs at McCarthy's"), so
+    we pass it through as `location` and let location_keywords in venues.py send
+    it to the mccarthys-upstairs sub-venue.
+    """
+    try:
+        data = json.loads(text)
+    except ValueError:
+        print("  WARNING: ShoWare feed did not parse "
+              "(is collection_url the performancelist.asp endpoint?)")
+        return []
+
+    performances = data.get("performance") or []
+    total = data.get("perfCount")
+    if isinstance(total, int) and total > len(performances):
+        # Don't silently ship a truncated calendar — see the `page` note above.
+        print(f"  WARNING: ShoWare feed returned {len(performances)} of {total} "
+              f"performances — add paging (page=2...) to collection_url")
+
+    # Keep the active window (tonight + future + just-ended), matching
+    # ARCHIVE_LOOKBACK's spirit so past shows don't flood the archive.
+    ET = timezone(timedelta(hours=-4))
+    cutoff = (datetime.now(ET) - timedelta(hours=36)).strftime("%Y-%m-%dT%H:%M")
+
+    events = []
+    for p in performances:
+        if not isinstance(p, dict):
+            continue
+        # Bundles/packages are multi-event ticket products, not a night out.
+        if str(p.get("isPackage") or "0") == "1":
+            continue
+
+        start = parse_showare_datetime(p.get("PerformanceDateTime"))
+        if not start or start < cutoff:
+            continue
+
+        end = parse_showare_datetime(p.get("PerformanceEndDateTime"))
+        if end and end <= start:
+            end = None
+
+        event_name = html_unescape(p.get("Event") or "").strip()
+        if not event_name:
+            continue
+        # The room is baked into every Event name ("The Forest Effect Upstairs at
+        # McCarthy's"). Keep the full string for routing (below) but strip the
+        # trailing "<room> at <Venue>" off the display title — the card already
+        # shows the venue, so repeating it just eats the headline. The venue name
+        # comes from the feed's own `Venue` field rather than being hardcoded, and
+        # only a *trailing* mention is stripped, so an act with the venue in its
+        # actual name survives.
+        title = event_name
+        feed_venue = html_unescape(p.get("Venue") or "").strip()
+        if feed_venue:
+            trimmed = re.sub(
+                r"\s+(?:\w+\s+)?(?:at|@)\s+(?:the\s+)?" + re.escape(feed_venue) + r"\s*$",
+                "", event_name, flags=re.I,
+            ).strip()
+            if trimmed:
+                title = trimmed
+
+        # Description is raw HTML in the feed; flatten to text. PerformanceName
+        # leads when it adds something the Event title doesn't already say.
+        desc_html = p.get("Description") or ""
+        desc = BeautifulSoup(html_unescape(desc_html), "html.parser").get_text(" ")
+        desc = " ".join(desc.split()) or None
+        perf_name = " ".join(html_unescape(p.get("PerformanceName") or "").split())
+        if perf_name and perf_name != title:
+            desc = f"{perf_name}. {desc}" if desc else perf_name
+
+        # /UPLImage/ is the storefront's upload path (see PerformanceList.js);
+        # "blank.gif" is ShoWare's no-image placeholder.
+        image_url = None
+        img_name = (p.get("PerformanceImage") or p.get("Image1") or "").strip()
+        if img_name and img_name.lower() != "blank.gif":
+            image_url = urljoin(base_url, "/UPLImage/" + img_name)
+
+        # PerformanceID is unique per showing (EventID is shared across a
+        # series' dates), so this is a genuine per-event permalink and
+        # make_event_id can key the id off it.
+        perf_id = p.get("PerformanceID")
+        ticket_url = urljoin(base_url, f"/ordertickets.asp?p={perf_id}") if perf_id else None
+
+        # "$20" not "$20.00", but "$19.95" keeps its cents.
+        def _money(v):
+            return f"${v:.2f}".removesuffix(".00")
+
+        lo, hi = p.get("PerformanceMinPrice"), p.get("PerformanceMaxPrice")
+        cost = None
+        if isinstance(lo, (int, float)) and lo > 0:
+            cost = _money(lo)
+            if isinstance(hi, (int, float)) and hi > lo:
+                cost = f"{cost}–{_money(hi)}"
+        elif isinstance(lo, (int, float)) and lo == 0:
+            cost = "Free"
+
+        events.append({
+            "title":       title,
+            "start":       start,
+            "end":         end,
+            # The *unstripped* name, which still carries the room ("Upstairs at
+            # McCarthy's"), so location_keywords can route it to the sub-venue.
+            "location":    event_name,
+            "cost":        cost,
+            "source_url":  ticket_url,
+            "performer":   None,
+            "description": desc,
+            "image_url":   image_url,
+            "ticket_url":  ticket_url,
+            "is_recurring": False,
+            "recurrence_note": None,
+        })
+
+    print(f"  Parsed {len(events)} events from ShoWare performance list (no LLM needed)")
     return events
 
 
@@ -2142,6 +2383,24 @@ def is_private_event(title, description):
 
 def build_events(raw_events, category_map, detail_map, venue_cfg):
     results = []
+    # Drop raw events that can't become real events before anything else keys off
+    # them. `start` is contract-required (see REQUIRED_EVENT_FIELDS), so a
+    # start-less event would ship a null into events.json and fail the shape
+    # test. This is also where the LLM's "no events on this page" prose gets
+    # filtered: asked to return [], it sometimes returns a single event whose
+    # title *is* the apology ("No events found in provided content"), which then
+    # minted a title-slug id and sat in the feed forever (it has no start, so
+    # the front end's date filters can neither show nor age it out).
+    # category_map is keyed by position in the raw list, so remap the survivors'
+    # indices instead of letting every category shift up by the number dropped.
+    kept = [i for i, e in enumerate(raw_events) if (e.get("start") or "").strip()]
+    if len(kept) != len(raw_events):
+        for i, e in enumerate(raw_events):
+            if i not in set(kept):
+                print(f"  Skipped (no start): {(e.get('title') or '<untitled>')[:60]!r}")
+        category_map = {new: category_map[old]
+                        for new, old in enumerate(kept) if old in category_map}
+        raw_events = [raw_events[i] for i in kept]
     # A source_url is a usable per-event permalink only when it's unique within
     # this venue's batch and isn't the shared collection/calendar page. Venues
     # like the Burren stamp the same calendar URL on every event (useless as a
@@ -2395,6 +2654,13 @@ def scrape_venue(venue_cfg, cache, verbose=True, force=False, report=None):
         # Direct parse of a Tablelist venue-events API feed (Scorpion Bar) — no
         # LLM; the DJ/nightlife feed is all "music".
         raw_events = extract_tablelist_events(html, base_url)
+        if verbose:
+            print(f"  Pass 1: {len(raw_events)} events (parsed directly, no LLM)")
+    elif strategy == "showare_events":
+        # Direct parse of an accesso ShoWare performance list (McCarthy's, via
+        # tickets.24hourmusic.com) — no LLM; one venue-filtered request carries
+        # titles, times, descriptions, images and prices.
+        raw_events = extract_showare_events(html, base_url)
         if verbose:
             print(f"  Pass 1: {len(raw_events)} events (parsed directly, no LLM)")
     elif strategy == "mideast_events":

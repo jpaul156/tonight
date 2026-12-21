@@ -189,6 +189,15 @@ VENUES = [
             "Accept-Encoding": "identity",
         },
         "detail_pages": False,
+        # Seasonal, not broken. This is an outdoor East Boston pier venue that
+        # stops programming over the winter: as of Dec 2026 the Wix blob parses
+        # fine and is legitimately empty (`"events":{"events":[],...}`), the site
+        # leads with "THE RINK: OPEN NOW!", and its nav still points at SUMMER
+        # menus / SUMMER private events. Without this flag it reads as a loud
+        # warning all winter next to genuine breakage. Remove in the spring —
+        # it last yielded events 2026-10-25, so if it's still empty by ~May then
+        # the parser (not the season) is worth re-checking.
+        "expected_empty": True,
         "url_contains": None,
         "location_keywords": {},
         "extra_venues": [],
@@ -367,11 +376,25 @@ VENUES = [
         "transit_stop": "Porter",
         "walk_minutes": 6,
         "is_local": True,
-        # Squarespace JS calendar — its /calendar page renders no event text, but
-        # the events collection serves the full schedule (incl. images) as JSON.
-        # Point collection_url at the ?format=json endpoint; parsed directly.
-        "collection_url": "https://www.mccarthystoad.com/music?format=json",
-        "scrape_strategy": "squarespace_events",
+        # Moved off Squarespace in late 2026. The old events collection at
+        # /music?format=json now returns the HTML shell (the page was rebuilt as
+        # prose describing the nightly sessions), so the venue silently yielded
+        # 0 events from 2026-08-29 until this was repointed. The ticketed
+        # Upstairs calendar now lives on accesso ShoWare at
+        # tickets.24hourmusic.com; this is that widget's own venue-filtered JSON
+        # endpoint (venue=11 — see extract_showare_events for how to re-derive
+        # it). `page=1` is required; the extractor warns if perfCount exceeds
+        # what one page returns.
+        #
+        # NOTE: this covers the Upstairs room only. The nightly Irish sessions
+        # downstairs (7–10pm) and Toad's bookings aren't ticketed, so they're on
+        # neither feed — the site only describes them in prose. Toad needs its
+        # own source; the stale `toad` events in the feed predate the redesign.
+        "collection_url": (
+            "https://tickets.24hourmusic.com/include/widgets/events/"
+            "performancelist.asp?action=perf&page=1&venue=11"
+        ),
+        "scrape_strategy": "showare_events",
         "detail_pages": False,
         "url_contains": None,
         "location_keywords": {
