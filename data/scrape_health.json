@@ -1,48 +1,48 @@
 {
   "schema": "tonight.health/1",
-  "generated_at": "2026-12-22T17:32:38.853371+00:00",
-  "duration_seconds": 273.6,
+  "generated_at": "2026-12-23T17:12:13.762049+00:00",
+  "duration_seconds": 228.5,
   "totals": {
-    "active_events": 1034,
-    "payload_bytes": 1620722,
-    "payload_gzip_bytes": 296449,
-    "archived_this_run": 487,
+    "active_events": 1035,
+    "payload_bytes": 1630125,
+    "payload_gzip_bytes": 300318,
+    "archived_this_run": 482,
     "venues_total": 33,
-    "venues_ok": 29,
+    "venues_ok": 30,
     "venues_idle": 3,
-    "venues_warning": 1,
+    "venues_warning": 0,
     "venues_error": 0,
-    "no_image": 59,
-    "no_image_pct": 5.7
+    "no_image": 52,
+    "no_image_pct": 5.0
   },
   "by_square": {
-    "Union Square": 284,
-    "Davis": 269,
+    "Union Square": 282,
+    "Davis": 266,
     "Harvard": 156,
-    "Inman Square": 110,
-    "Magoun Square": 61,
-    "Central": 48,
-    "Medford Square": 46,
+    "Inman Square": 116,
+    "Magoun Square": 62,
+    "Central": 49,
+    "Medford Square": 47,
     "Malden Center": 22,
     "Porter": 12,
     "North Station": 7,
     "Andrew": 6,
-    "Lechmere": 5,
     "Science Park/West End": 4,
-    "Coolidge Corner": 2,
+    "Lechmere": 3,
+    "Coolidge Corner": 1,
     "Brookline Village": 1,
     "Seaport": 1
   },
   "off_map_squares": [
     {
       "square": "Inman Square",
-      "events": 110,
+      "events": 116,
       "bus_only": true,
       "probable_match": null
     },
     {
       "square": "Medford Square",
-      "events": 46,
+      "events": 47,
       "bus_only": true,
       "probable_match": null
     }
@@ -54,14 +54,8 @@
   "reconciled": {
     "dropped": [
       {
-        "venue_id": "comedy-studio",
-        "id": "comedy-studio-20261222T1900",
-        "title": "Free Comedy Open-Mic",
-        "start": "2026-12-22T19:00"
-      },
-      {
         "venue_id": "lamplighter-cx",
-        "id": "lamplighter-cx-4c612548f4",
+        "id": "lamplighter-cx-20261231T2000",
         "title": "NYE 2010s House Party at CX",
         "start": "2026-12-31T20:00:00"
       }
@@ -70,25 +64,13 @@
   },
   "tests": {
     "status": "pass",
-    "at": "2026-12-22T17:28:04.439874+00:00",
+    "at": "2026-12-23T17:08:23.848562+00:00",
     "total": 111,
     "passed": 111,
     "failed": 0,
     "skipped": 0
   },
   "venues": [
-    {
-      "id": "scorpion-boston",
-      "name": "Scorpion Bar Boston",
-      "square": "Seaport",
-      "strategy": "tablelist_events",
-      "uses_llm": false,
-      "status": "warning",
-      "event_count": 0,
-      "delta": 0,
-      "note": "yields 0 events; last yielded 3 weeks ago \u2014 check source",
-      "last_success": "2026-11-29T18:42:03.744399+00:00"
-    },
     {
       "id": "tallship",
       "name": "The Tall Ship Boston",
@@ -132,10 +114,10 @@
       "strategy": "aeronaut_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 271,
-      "delta": -2,
+      "event_count": 270,
+      "delta": -1,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "burren",
@@ -156,9 +138,9 @@
       "strategy": "burren_tables",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 151,
-      "delta": 0,
-      "note": "",
+      "event_count": 149,
+      "delta": -2,
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-22T17:32:38.705738+00:00"
     },
     {
@@ -169,9 +151,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 137,
-      "delta": -2,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "lilypad",
@@ -180,10 +162,10 @@
       "strategy": "squarespace_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 110,
-      "delta": -3,
+      "event_count": 116,
+      "delta": 6,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "rockwell",
@@ -193,9 +175,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 69,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "arts-armory",
@@ -204,10 +186,10 @@
       "strategy": "em_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 61,
-      "delta": -2,
+      "event_count": 62,
+      "delta": 1,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "deep-cuts",
@@ -219,7 +201,7 @@
       "event_count": 34,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "crystal-ballroom",
@@ -229,21 +211,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 30,
-      "delta": 1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
-    },
-    {
-      "id": "lamplighter-broadway",
-      "name": "Lamplighter Brewing - Broadway",
-      "square": "Central",
-      "strategy": "shopify_products",
-      "uses_llm": true,
-      "status": "ok",
-      "event_count": 24,
-      "delta": -1,
-      "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "mideast-downstairs",
@@ -252,10 +222,22 @@
       "strategy": "mideast_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 21,
-      "delta": -4,
+      "event_count": 23,
+      "delta": 2,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
+    },
+    {
+      "id": "lamplighter-broadway",
+      "name": "Lamplighter Brewing - Broadway",
+      "square": "Central",
+      "strategy": "shopify_products",
+      "uses_llm": true,
+      "status": "ok",
+      "event_count": 22,
+      "delta": -2,
+      "note": "",
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "idle-hands",
@@ -265,8 +247,8 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 20,
-      "delta": -1,
-      "note": "",
+      "delta": 0,
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-22T17:32:38.705738+00:00"
     },
     {
@@ -276,22 +258,10 @@
       "strategy": "html_full_text",
       "uses_llm": true,
       "status": "ok",
-      "event_count": 19,
-      "delta": -2,
+      "event_count": 18,
+      "delta": -1,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
-    },
-    {
-      "id": "sally-obriens",
-      "name": "Sally O'Brien's",
-      "square": "Union Square",
-      "strategy": "sally_events",
-      "uses_llm": false,
-      "status": "ok",
-      "event_count": 13,
-      "delta": 9,
-      "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "sinclair",
@@ -303,7 +273,7 @@
       "event_count": 13,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "medford-brewing",
@@ -312,9 +282,21 @@
       "strategy": "jsonld_events",
       "uses_llm": false,
       "status": "ok",
+      "event_count": 13,
+      "delta": 1,
+      "note": "",
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
+    },
+    {
+      "id": "sally-obriens",
+      "name": "Sally O'Brien's",
+      "square": "Union Square",
+      "strategy": "sally_events",
+      "uses_llm": false,
+      "status": "ok",
       "event_count": 12,
       "delta": -1,
-      "note": "",
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-22T17:32:38.705738+00:00"
     },
     {
@@ -324,9 +306,9 @@
       "strategy": "html_full_text",
       "uses_llm": true,
       "status": "ok",
-      "event_count": 8,
-      "delta": 3,
-      "note": "",
+      "event_count": 7,
+      "delta": -1,
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-22T17:32:38.705738+00:00"
     },
     {
@@ -339,7 +321,7 @@
       "event_count": 7,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "lizard-lounge",
@@ -349,9 +331,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 7,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "passim",
@@ -361,9 +343,9 @@
       "uses_llm": true,
       "status": "ok",
       "event_count": 6,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "dorchester-brewing",
@@ -373,9 +355,9 @@
       "uses_llm": true,
       "status": "ok",
       "event_count": 6,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "mccarthys",
@@ -385,9 +367,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 5,
-      "delta": 4,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "museum-of-science",
@@ -397,8 +379,8 @@
       "uses_llm": true,
       "status": "ok",
       "event_count": 4,
-      "delta": 4,
-      "note": "",
+      "delta": 0,
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-22T17:32:38.705738+00:00"
     },
     {
@@ -411,19 +393,7 @@
       "event_count": 2,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
-    },
-    {
-      "id": "hamilton-brookline",
-      "name": "Hamilton Restaurant & Bar",
-      "square": "Coolidge Corner",
-      "strategy": "html_full_text",
-      "uses_llm": true,
-      "status": "ok",
-      "event_count": 2,
-      "delta": 1,
-      "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "village-social",
@@ -435,7 +405,19 @@
       "event_count": 1,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
+    },
+    {
+      "id": "hamilton-brookline",
+      "name": "Hamilton Restaurant & Bar",
+      "square": "Coolidge Corner",
+      "strategy": "html_full_text",
+      "uses_llm": true,
+      "status": "ok",
+      "event_count": 1,
+      "delta": -1,
+      "note": "",
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
       "id": "grand-boston",
@@ -446,7 +428,7 @@
       "status": "ok",
       "event_count": 1,
       "delta": 0,
-      "note": "",
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-22T17:32:38.705738+00:00"
     },
     {
@@ -459,7 +441,19 @@
       "event_count": 0,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
+    },
+    {
+      "id": "scorpion-boston",
+      "name": "Scorpion Bar Boston",
+      "square": "Seaport",
+      "strategy": "tablelist_events",
+      "uses_llm": false,
+      "status": "ok",
+      "event_count": 0,
+      "delta": 0,
+      "note": "unchanged since last run (cache hit)",
+      "last_success": "2026-11-29T18:42:03.744399+00:00"
     },
     {
       "id": "boston-open-market",
@@ -471,7 +465,7 @@
       "event_count": 0,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-22T17:32:38.705738+00:00"
+      "last_success": "2026-12-23T17:12:13.550640+00:00"
     }
   ]
 }
