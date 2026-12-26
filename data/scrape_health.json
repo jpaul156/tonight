@@ -1,12 +1,12 @@
 {
   "schema": "tonight.health/1",
-  "generated_at": "2026-12-25T17:13:02.475926+00:00",
-  "duration_seconds": 203.9,
+  "generated_at": "2026-12-26T16:12:44.199439+00:00",
+  "duration_seconds": 190.3,
   "totals": {
-    "active_events": 1051,
-    "payload_bytes": 1658772,
-    "payload_gzip_bytes": 311029,
-    "archived_this_run": 495,
+    "active_events": 1049,
+    "payload_bytes": 1619036,
+    "payload_gzip_bytes": 305433,
+    "archived_this_run": 484,
     "venues_total": 33,
     "venues_ok": 30,
     "venues_idle": 3,
@@ -21,9 +21,9 @@
     "Harvard": 152,
     "Inman Square": 152,
     "Magoun Square": 61,
-    "Central": 45,
-    "Medford Square": 44,
-    "Malden Center": 19,
+    "Medford Square": 45,
+    "Central": 43,
+    "Malden Center": 18,
     "Porter": 11,
     "North Station": 7,
     "Andrew": 6,
@@ -42,7 +42,7 @@
     },
     {
       "square": "Medford Square",
-      "events": 44,
+      "events": 45,
       "bus_only": true,
       "probable_match": null
     }
@@ -54,41 +54,17 @@
   "reconciled": {
     "dropped": [
       {
-        "venue_id": "lamplighter-cx",
-        "id": "lamplighter-cx-20261231T2000",
-        "title": "NYE 2010s House Party at CX",
-        "start": "2026-12-31T20:00:00"
-      },
-      {
         "venue_id": "lamplighter-broadway",
-        "id": "lamplighter-broadway-20261229T1900",
-        "title": "Broadway Trivia",
-        "start": "2026-12-29T19:00:00"
-      },
-      {
-        "venue_id": "lamplighter-broadway",
-        "id": "lamplighter-broadway-20270102T0800",
-        "title": "Pepita Lo-Fi Saturday",
-        "start": "2027-01-02T08:00:00"
-      },
-      {
-        "venue_id": "lamplighter-broadway",
-        "id": "lamplighter-broadway-20270109T0800",
-        "title": "Pepita Lo-Fi Saturday",
-        "start": "2027-01-09T08:00:00"
-      },
-      {
-        "venue_id": "lamplighter-broadway",
-        "id": "lamplighter-broadway-20270116T0800",
-        "title": "Pepita Lo-Fi Saturday",
-        "start": "2027-01-16T08:00:00"
+        "id": "lamplighter-broadway-20270103T0800",
+        "title": "Pepita Lo-Fi Sunday",
+        "start": "2027-01-03T08:00:00"
       }
     ],
     "skipped": []
   },
   "tests": {
     "status": "pass",
-    "at": "2026-12-25T17:09:37.561759+00:00",
+    "at": "2026-12-26T16:09:32.486948+00:00",
     "total": 111,
     "passed": 111,
     "failed": 0,
@@ -141,7 +117,7 @@
       "event_count": 269,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "burren",
@@ -163,7 +139,7 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 152,
-      "delta": -2,
+      "delta": 0,
       "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-24T17:11:37.077616+00:00"
     },
@@ -175,7 +151,7 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 145,
-      "delta": -2,
+      "delta": 0,
       "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-22T17:32:38.705738+00:00"
     },
@@ -186,10 +162,10 @@
       "strategy": "seatengine",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 133,
+      "event_count": 132,
       "delta": -1,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "rockwell",
@@ -201,7 +177,7 @@
       "event_count": 70,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "arts-armory",
@@ -213,7 +189,7 @@
       "event_count": 61,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "deep-cuts",
@@ -223,9 +199,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 32,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "crystal-ballroom",
@@ -235,8 +211,8 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 31,
-      "delta": 1,
-      "note": "",
+      "delta": 0,
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-25T17:13:02.298876+00:00"
     },
     {
@@ -246,10 +222,10 @@
       "strategy": "mideast_events",
       "uses_llm": false,
       "status": "ok",
-      "event_count": 21,
-      "delta": -2,
+      "event_count": 20,
+      "delta": -1,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "lamplighter-broadway",
@@ -258,22 +234,10 @@
       "strategy": "shopify_products",
       "uses_llm": true,
       "status": "ok",
-      "event_count": 20,
-      "delta": 0,
-      "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
-    },
-    {
-      "id": "idle-hands",
-      "name": "Idle Hands Craft Ales",
-      "square": "Malden Center",
-      "strategy": "squarespace_events",
-      "uses_llm": false,
-      "status": "ok",
-      "event_count": 18,
+      "event_count": 19,
       "delta": -1,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "somerville-theatre",
@@ -285,6 +249,18 @@
       "event_count": 18,
       "delta": 0,
       "note": "",
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
+    },
+    {
+      "id": "idle-hands",
+      "name": "Idle Hands Craft Ales",
+      "square": "Malden Center",
+      "strategy": "squarespace_events",
+      "uses_llm": false,
+      "status": "ok",
+      "event_count": 17,
+      "delta": -1,
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-25T17:13:02.298876+00:00"
     },
     {
@@ -300,6 +276,18 @@
       "last_success": "2026-12-23T17:12:13.550640+00:00"
     },
     {
+      "id": "medford-brewing",
+      "name": "Medford Brewing Company",
+      "square": "Medford Square",
+      "strategy": "jsonld_events",
+      "uses_llm": false,
+      "status": "ok",
+      "event_count": 13,
+      "delta": 1,
+      "note": "",
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
+    },
+    {
       "id": "sally-obriens",
       "name": "Sally O'Brien's",
       "square": "Union Square",
@@ -309,19 +297,19 @@
       "event_count": 12,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
-      "id": "medford-brewing",
-      "name": "Medford Brewing Company",
-      "square": "Medford Square",
-      "strategy": "jsonld_events",
-      "uses_llm": false,
+      "id": "passim",
+      "name": "Club Passim",
+      "square": "Harvard",
+      "strategy": "html_full_text",
+      "uses_llm": true,
       "status": "ok",
-      "event_count": 12,
-      "delta": 0,
+      "event_count": 7,
+      "delta": 1,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "west-end-museum",
@@ -333,19 +321,7 @@
       "event_count": 7,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
-    },
-    {
-      "id": "passim",
-      "name": "Club Passim",
-      "square": "Harvard",
-      "strategy": "html_full_text",
-      "uses_llm": true,
-      "status": "ok",
-      "event_count": 6,
-      "delta": 0,
-      "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "plough-stars",
@@ -367,9 +343,9 @@
       "uses_llm": true,
       "status": "ok",
       "event_count": 6,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "lizard-lounge",
@@ -379,9 +355,9 @@
       "uses_llm": false,
       "status": "ok",
       "event_count": 6,
-      "delta": -1,
+      "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "mccarthys",
@@ -393,7 +369,7 @@
       "event_count": 5,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "museum-of-science",
@@ -415,8 +391,8 @@
       "uses_llm": true,
       "status": "ok",
       "event_count": 1,
-      "delta": -1,
-      "note": "",
+      "delta": 0,
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-25T17:13:02.298876+00:00"
     },
     {
@@ -429,7 +405,7 @@
       "event_count": 1,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "hamilton-brookline",
@@ -441,7 +417,7 @@
       "event_count": 1,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "grand-boston",
@@ -452,7 +428,7 @@
       "status": "ok",
       "event_count": 1,
       "delta": 0,
-      "note": "",
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-25T17:13:02.298876+00:00"
     },
     {
@@ -465,7 +441,7 @@
       "event_count": 0,
       "delta": 0,
       "note": "",
-      "last_success": "2026-12-25T17:13:02.298876+00:00"
+      "last_success": "2026-12-26T16:12:43.871704+00:00"
     },
     {
       "id": "scorpion-boston",
@@ -488,7 +464,7 @@
       "status": "ok",
       "event_count": 0,
       "delta": 0,
-      "note": "",
+      "note": "unchanged since last run (cache hit)",
       "last_success": "2026-12-25T17:13:02.298876+00:00"
     }
   ]
